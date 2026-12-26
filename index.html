@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Roque Calculadora Científica</title>
+  <meta name="theme-color" content="#0b1120" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Roque Calc" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --transition: 0.2s ease;
+    }
+
+    /* TEMA OSCURO (Por defecto) */
+    [data-theme="dark"] {
+      --bg-page: #060a14;
+      --bg-app: #0b1120;
+      --bg-display: #111b2f;
+      --bg-key: #162238;
+      --bg-key-hover: #1e2e4a;
+      --bg-fn: #0f1a2e;
+      --bg-op: #1d4ed8;
+      --bg-op-text: #ffffff;
+      --bg-eq: linear-gradient(135deg, #06b6d4, #2563eb);
+      --bg-eq-text: #ffffff;
+      --bg-danger: rgba(239, 68, 68, 0.16);
+      --text-danger: #f87171;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: rgba(148, 163, 184, 0.15);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    /* TEMA CLARO */
+    [data-theme="light"] {
+      --bg-page: #e2e8f0;
+      --bg-app: #f8fafc;
+      --bg-display: #ffffff;
+      --bg-key: #ffffff;
+      --bg-key-hover: #f1f5f9;
+      --bg-fn: #e2e8f0;
+      --bg-op: #2563eb;
+      --bg-op-text: #ffffff;
+      --bg-eq: linear-gradient(135deg, #0284c7, #2563eb);
+      --bg-eq-text: #ffffff;
+      --bg-danger: rgba(239, 68, 68, 0.12);
+      --text-danger: #dc2626;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --border: rgba(15, 23, 42, 0.1);
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    /* TEMA ROSADO */
+    [data-theme="pink"] {
+      --bg-page: #fce7f3;
+      --bg-app: #fff1f5;
+      --bg-display: #ffffff;
+      --bg-key: #ffffff;
+      --bg-key-hover: #ffe4ee;
+      --bg-fn: #fbcfe8;
+      --bg-op: #db2777;
+      --bg-op-text: #ffffff;
+      --bg-eq: linear-gradient(135deg, #ec4899, #be185d);
+      --bg-eq-text: #ffffff;
+      --bg-danger: rgba(225, 29, 72, 0.12);
+      --text-danger: #be123c;
+      --text-main: #500724;
+      --text-muted: #9d174d;
+      --accent: #db2777;
+      --border: rgba(219, 39, 119, 0.18);
+      --shadow: 0 20px 45px rgba(190, 24, 93, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 920px;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 12px) 14px env(safe-area-inset-bottom, 14px);
+      gap: 10px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        height: 94vh;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+      }
+    }
+
+    /* Cabecera */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: var(--bg-fn);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* Selector de temas */
+    .theme-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-display);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .theme-btn.active {
+      background: var(--bg-op);
+      color: #ffffff;
+    }
+
+    /* Pantalla */
+    .display {
+      background: var(--bg-display);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 112px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .display-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .expression {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      text-align: right;
+      min-height: 22px;
+      word-break: break-all;
+      line-height: 1.25;
+    }
+
+    .result {
+      font-family: var(--font-mono);
+      font-size: 2.15rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--text-main);
+      word-break: break-all;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    /* Teclado */
+    .keypad-mem {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .keypad-sci {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .keypad-main {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    button.key {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-key);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 1.15rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button.key:active {
+      transform: scale(0.95);
+    }
+
+    button.key.fn {
+      background: var(--bg-fn);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 4px;
+      color: var(--text-main);
+    }
+
+    button.key.mem {
+      background: transparent;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 6px 2px;
+      border-radius: 10px;
+    }
+
+    button.key.op {
+      background: var(--bg-op);
+      color: var(--bg-op-text);
+      border-color: transparent;
+      font-size: 1.25rem;
+    }
+
+    button.key.eq {
+      background: var(--bg-eq);
+      color: var(--bg-eq-text);
+      border-color: transparent;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    button.key.danger {
+      background: var(--bg-danger);
+      color: var(--text-danger);
+      border-color: transparent;
+    }
+
+    /* Historial desplegable */
+    .history-panel {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-app);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+    }
+
+    .history-panel.open {
+      transform: translateY(0);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: var(--bg-display);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .history-item .h-exp {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .history-item .h-res {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>Roque Calculadora</h1>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn active" id="angleToggle" title="Cambiar entre Grados y Radianes">DEG</button>
+        <button class="pill-btn" id="historyBtn" title="Ver historial">Historial</button>
+      </div>
+    </header>
+
+    <div class="theme-bar" role="group" aria-label="Selector de tema">
+      <button class="theme-btn active" data-set-theme="dark">Oscuro</button>
+      <button class="theme-btn" data-set-theme="light">Claro</button>
+      <button class="theme-btn" data-set-theme="pink">Rosado</button>
+    </div>
+
+    <section class="display">
+      <div class="display-meta">
+        <span id="memBadge"></span>
+        <span id="modeBadge">CIENTÍFICA · DEG</span>
+      </div>
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </section>
+
+    <!-- Memoria -->
+    <div class="keypad-mem">
+      <button class="key mem" data-mem="MC">MC</button>
+      <button class="key mem" data-mem="MR">MR</button>
+      <button class="key mem" data-mem="M+">M+</button>
+      <button class="key mem" data-mem="M-">M-</button>
+      <button class="key mem" data-mem="MS">MS</button>
+    </div>
+
+    <!-- Funciones científicas -->
+    <div class="keypad-sci">
+      <button class="key fn" data-val="sin(">sin</button>
+      <button class="key fn" data-val="cos(">cos</button>
+      <button class="key fn" data-val="tan(">tan</button>
+      <button class="key fn" data-val="log(">log</button>
+      <button class="key fn" data-val="ln(">ln</button>
+
+      <button class="key fn" data-val="asin(">sin⁻¹</button>
+      <button class="key fn" data-val="acos(">cos⁻¹</button>
+      <button class="key fn" data-val="atan(">tan⁻¹</button>
+      <button class="key fn" data-val="sqrt(">√</button>
+      <button class="key fn" data-val="^">xʸ</button>
+
+      <button class="key fn" data-val="(">(</button>
+      <button class="key fn" data-val=")">)</button>
+      <button class="key fn" data-val="pi">π</button>
+      <button class="key fn" data-val="e">e</button>
+      <button class="key fn" data-val="!">n!</button>
+    </div>
+
+    <!-- Teclado principal -->
+    <div class="keypad-main">
+      <button class="key danger" data-action="clear">AC</button>
+      <button class="key danger" data-action="delete">⌫</button>
+      <button class="key fn" data-val="%">%</button>
+      <button class="key op" data-val="/">÷</button>
+
+      <button class="key" data-val="7">7</button>
+      <button class="key" data-val="8">8</button>
+      <button class="key" data-val="9">9</button>
+      <button class="key op" data-val="*">×</button>
+
+      <button class="key" data-val="4">4</button>
+      <button class="key" data-val="5">5</button>
+      <button class="key" data-val="6">6</button>
+      <button class="key op" data-val="-">−</button>
+
+      <button class="key" data-val="1">1</button>
+      <button class="key" data-val="2">2</button>
+      <button class="key" data-val="3">3</button>
+      <button class="key op" data-val="+">+</button>
+
+      <button class="key fn" data-val="^2">x²</button>
+      <button class="key" data-val="0">0</button>
+      <button class="key" data-val=".">.</button>
+      <button class="key eq" data-action="equals">=</button>
+    </div>
+
+    <!-- Panel de Historial -->
+    <aside class="history-panel" id="historyPanel">
+      <div class="history-header">
+        <h2>Historial</h2>
+        <div style="display:flex; gap:6px;">
+          <button class="pill-btn" id="clearHistoryBtn">Limpiar</button>
+          <button class="pill-btn active" id="closeHistoryBtn">Cerrar</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </aside>
+  </div>
+
+  <script>
+    const expEl = document.getElementById('expression');
+    const resEl = document.getElementById('result');
+    const modeBadge = document.getElementById('modeBadge');
+    const memBadge = document.getElementById('memBadge');
+    const angleToggle = document.getElementById('angleToggle');
+    const historyPanel = document.getElementById('historyPanel');
+    const historyList = document.getElementById('historyList');
+    const metaTheme = document.getElementById('metaThemeColor');
+
+    let expression = '';
+    let lastResult = 0;
+    let isDeg = true;
+    let memory = 0;
+    let justEvaluated = false;
+    let history = JSON.parse(localStorage.getItem('roque_calc_history') || '[]');
+
+    const themeColors = {
+      dark: '#0b1120',
+      light: '#f8fafc',
+      pink: '#fff1f5'
+    };
+
+    // Cargar tema guardado
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('roque_calc_theme', theme);
+      metaTheme.setAttribute('content', themeColors[theme] || '#0b1120');
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.setTheme === theme);
+      });
+    }
+    applyTheme(localStorage.getItem('roque_calc_theme') || 'dark');
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
+    });
+
+    // DEG / RAD
+    angleToggle.addEventListener('click', () => {
+      isDeg = !isDeg;
+      angleToggle.textContent = isDeg ? 'DEG' : 'RAD';
+      modeBadge.textContent = `CIENTÍFICA · ${isDeg ? 'DEG' : 'RAD'}`;
+    });
+
+    // Funciones matemáticas
+    function factorial(n) {
+      if (n < 0 || !Number.isFinite(n)) return NaN;
+      if (n === 0 || n === 1) return 1;
+      if (n > 170) return Infinity;
+      let res = 1;
+      for (let i = 2; i <= Math.floor(n); i++) res *= i;
+      return res;
+    }
+
+    function toRad(x) { return isDeg ? x * (Math.PI / 180) : x; }
+    function fromRad(x) { return isDeg ? x * (180 / Math.PI) : x; }
+
+    function evaluateExpression(raw) {
+      if (!raw.trim()) return 0;
+      let expr = raw
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/−/g, '-')
+        .replace(/π/g, 'Math.PI')
+        .replace(/\bpi\b/g, 'Math.PI')
+        .replace(/\be\b/g, 'Math.E')
+        .replace(/(\d+(?:\.\d+)?)\s*%/g, '($1/100)')
+        .replace(/(\d+(?:\.\d+)?|\))\s*!/g, 'factorial($1)')
+        .replace(/\^/g, '**')
+        .replace(/\basin\(/g, 'fromRad(Math.asin(')
+        .replace(/\bacos\(/g, 'fromRad(Math.acos(')
+        .replace(/\batan\(/g, 'fromRad(Math.atan(')
+        .replace(/\bsin\(/g, 'Math.sin(toRad(')
+        .replace(/\bcos\(/g, 'Math.cos(toRad(')
+        .replace(/\btan\(/g, 'Math.tan(toRad(')
+        .replace(/\blog\(/g, 'Math.log10(')
+        .replace(/\bln\(/g, 'Math.log(')
+        .replace(/\bsqrt\(/g, 'Math.sqrt(');
+
+      // Cerrar paréntesis automáticamente si faltan
+      const openCount = (expr.match(/\(/g) || []).length;
+      const closeCount = (expr.match(/\)/g) || []).length;
+      if (openCount > closeCount) {
+        expr += ')'.repeat(openCount - closeCount);
+      }
+
+      const fn = new Function('factorial', 'toRad', 'fromRad', `return (${expr});`);
+      const value = fn(factorial, toRad, fromRad);
+      if (typeof value !== 'number' || Number.isNaN(value)) {
+        throw new Error('Error');
+      }
+      return Math.round(value * 1e12) / 1e12;
+    }
+
+    function updateDisplay() {
+      expEl.textContent = expression;
+      memBadge.textContent = memory !== 0 ? `M = ${memory}` : '';
+    }
+
+    function calculate() {
+      if (!expression) return;
+      try {
+        const val = evaluateExpression(expression);
+        resEl.textContent = String(val);
+        lastResult = val;
+        history.unshift({ exp: expression, res: String(val) });
+        if (history.length > 30) history.pop();
+        localStorage.setItem('roque_calc_history', JSON.stringify(history));
+        renderHistory();
+        justEvaluated = true;
+      } catch {
+        resEl.textContent = 'Error';
+        justEvaluated = true;
+      }
+    }
+
+    // Eventos de teclas
+    document.querySelectorAll('[data-val]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.val;
+        if (justEvaluated) {
+          if (/^[+\-*/^%]/.test(val)) {
+            expression = String(lastResult) + val;
+          } else {
+            expression = val;
+          }
+          justEvaluated = false;
+        } else {
+          expression += val;
+        }
+        updateDisplay();
+      });
+    });
+
+    document.querySelector('[data-action="clear"]').addEventListener('click', () => {
+      expression = '';
+      resEl.textContent = '0';
+      justEvaluated = false;
+      updateDisplay();
+    });
+
+    document.querySelector('[data-action="delete"]').addEventListener('click', () => {
+      if (justEvaluated) {
+        expression = '';
+        resEl.textContent = '0';
+        justEvaluated = false;
+      } else {
+        expression = expression.slice(0, -1);
+      }
+      updateDisplay();
+    });
+
+    document.querySelector('[data-action="equals"]').addEventListener('click', calculate);
+
+    // Memoria
+    document.querySelectorAll('[data-mem]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const current = parseFloat(resEl.textContent) || 0;
+        const op = btn.dataset.mem;
+        if (op === 'MC') memory = 0;
+        if (op === 'MR') {
+          expression += String(memory);
+          justEvaluated = false;
+        }
+        if (op === 'M+') memory += current;
+        if (op === 'M-') memory -= current;
+        if (op === 'MS') memory = current;
+        updateDisplay();
+      });
+    });
+
+    // Historial
+    function renderHistory() {
+      if (history.length === 0) {
+        historyList.innerHTML = '<p style="color:var(--text-muted);text-align:center;margin-top:24px;">Aún no hay cálculos guardados.</p>';
+        return;
+      }
+      historyList.innerHTML = history.map(item => `
+        <div class="history-item" data-exp="${item.exp}">
+          <div class="h-exp">${item.exp}</div>
+          <div class="h-res">= ${item.res}</div>
+        </div>
+      `).join('');
+      historyList.querySelectorAll('.history-item').forEach(el => {
+        el.addEventListener('click', () => {
+          expression = el.dataset.exp;
+          justEvaluated = false;
+          updateDisplay();
+          historyPanel.classList.remove('open');
+        });
+      });
+    }
+    renderHistory();
+
+    document.getElementById('historyBtn').addEventListener('click', () => historyPanel.classList.add('open'));
+    document.getElementById('closeHistoryBtn').addEventListener('click', () => historyPanel.classList.remove('open'));
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      history = [];
+      localStorage.removeItem('roque_calc_history');
+      renderHistory();
+    });
+
+    // Registro del Service Worker para uso offline
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
